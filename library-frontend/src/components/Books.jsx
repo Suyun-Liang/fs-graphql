@@ -1,10 +1,24 @@
-const Books = (props) => {
-  if (!props.show) {
-    return null
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
+
+const All_BOOKS = gql`
+  query {
+    allBooks {
+      title
+      author
+      published
+      id
+    }
   }
+`;
+const Books = (props) => {
+  const { data, loading } = useQuery(All_BOOKS);
+  console.log(data);
 
-  const books = []
-
+  if (!props.show) {
+    return null;
+  }
+  if (loading) return <p>Loading...</p>;
   return (
     <div>
       <h2>books</h2>
@@ -16,7 +30,7 @@ const Books = (props) => {
             <th>author</th>
             <th>published</th>
           </tr>
-          {books.map((a) => (
+          {data?.allBooks.map((a) => (
             <tr key={a.id}>
               <td>{a.title}</td>
               <td>{a.author}</td>
@@ -26,7 +40,7 @@ const Books = (props) => {
         </tbody>
       </table>
     </div>
-  )
-}
+  );
+};
 
-export default Books
+export default Books;
