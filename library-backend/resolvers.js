@@ -95,43 +95,52 @@ let books = [
 
 const resolvers = {
   Query: {
-    bookCount: async () => Book.collection.countDocuments(),
-    authorCount: async () => Author.collection.countDocuments(),
+    bookCount: async () => Book.countDocuments(),
+    authorCount: async () => Author.countDocuments(),
     allBooks: async (root, { author, genre }) => {
-      let result = await Book.find({});
+      const filter = {};
       // !== includes author === undefine and author === null
-      if (author != null)
-        result = result.filter((book) => book.author === author);
-      if (genre != null)
-        result = result.filter((book) => book.genres.includes(genre));
-      return result;
+      if (author != null) {
+        const foundAuthor = await Author.findOne({ name: author });
+        if (!foundAuthor) return [];
+        filter.author = foundAuthor._id;
+      }
+      if (genre != null) filter.genres = genre;
+      return Book.find(filter);
     },
     allAuthors: async () => Author.find({}),
   },
   Author: {
-    bookCount: (root) =>
-      books.filter((book) => book.author === root.name).length,
+    bookCount: async (root) => Book.countDocuments({ author: root._id }),
+  },
+  Book: {
+    author: async (root) => {
+      await root.populate("author");
+      return root.author;
+    },
   },
   Mutation: {
-    addBook: (root, args) => {
-      const authorExists = authors.some(
-        (author) => author.name === args.author,
-      );
-      if (!authorExists) {
-        authors.push({
+    addBook: async (root, args) => {
+      let author = await Author.findOne({ name: args.author });
+      if (!author) {
+        author = new Author({
           name: args.author,
-          id: uuid(),
-          born: null,
         });
+        await author.save();
       }
-      const book = { ...args, id: uuid() };
-      books.push(book);
+
+      const book = new Book({
+        ...args,
+        author: author._id,
+      });
+      await book.save();
       return book;
     },
-    editAuthor: (root, { name, setBornTo }) => {
-      const author = authors.find((author) => author.name === name);
+    editAuthor: async (root, { name, setBornTo }) => {
+      const author = await Author.findOne({ name });
       if (!author) return null;
       author.born = setBornTo;
+      await author.save();
       return author;
     },
   },
