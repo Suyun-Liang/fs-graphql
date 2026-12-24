@@ -1,6 +1,7 @@
 const { v1: uuid } = require("uuid");
 const Book = require("./models/book");
 const Author = require("./models/author");
+const { GraphQLError } = require("graphql");
 let authors = [
   {
     name: "Robert Martin",
@@ -122,26 +123,51 @@ const resolvers = {
   Mutation: {
     addBook: async (root, args) => {
       let author = await Author.findOne({ name: args.author });
-      if (!author) {
-        author = new Author({
-          name: args.author,
-        });
-        await author.save();
-      }
+      try {
+        if (!author) {
+          author = new Author({
+            name: args.author,
+          });
+          await author.save();
+        }
 
-      const book = new Book({
-        ...args,
-        author: author._id,
-      });
-      await book.save();
-      return book;
+        const book = new Book({
+          ...args,
+          author: author._id,
+        });
+        await book.save();
+
+        return book;
+      } catch (error) {
+        if (error.name === "ValidationError") {
+          throw new GraphQLError(`Saving book failed: ${error.message}`, {
+            extensions: {
+              code: "BAD_USER_INPUT",
+              invalidArgs: args,
+              error,
+            },
+          });
+        }
+        throw error;
+      }
     },
     editAuthor: async (root, { name, setBornTo }) => {
-      const author = await Author.findOne({ name });
-      if (!author) return null;
-      author.born = setBornTo;
-      await author.save();
-      return author;
+      try {
+        const author = await Author.findOne({ name });
+        if (!author) return null;
+        author.born = setBornTo;
+        await author.save();
+        return author;
+      } catch (error) {
+        if (error.name === "ValidationError") {
+          throw new GraphQLError(`Editing author failed: ${error.message}`, {
+            extensions: {
+              code: "BAD_USER_INPUT",
+            },
+          });
+        }
+        throw error;
+      }
     },
   },
 };
