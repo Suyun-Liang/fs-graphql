@@ -216,7 +216,7 @@ const resolvers = {
     },
     login: async (root, { username, password }) => {
       const user = await User.findOne({ username });
-      if (!user || password !== "secrete") {
+      if (!user || password !== "secret") {
         throw new GraphQLError("wrong credentials", {
           extensions: {
             code: "BAD_USER_INPUT",
@@ -232,6 +232,15 @@ const resolvers = {
           expiresIn: "2h",
         }),
       };
+    },
+    _resetDatabase: async () => {
+      if (process.env.NODE_ENV !== "test") {
+        throw new GraphQLError("_resetDatabase is only available in test mode");
+      }
+      await Author.deleteMany({});
+      await Book.deleteMany({});
+      await User.deleteMany({});
+      return true;
     },
   },
 };
