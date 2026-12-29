@@ -3,7 +3,6 @@ import { All_BOOKS } from "../queries";
 
 const Books = (props) => {
   const { data, loading } = useQuery(All_BOOKS);
-  console.log(data);
 
   if (!props.show) {
     return null;
@@ -23,7 +22,7 @@ const Books = (props) => {
           {data?.allBooks.map((a) => (
             <tr key={a.id}>
               <td>{a.title}</td>
-              <td>{a.author}</td>
+              <td>{a.author.name}</td>
               <td>{a.published}</td>
             </tr>
           ))}
