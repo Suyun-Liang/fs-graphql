@@ -16,7 +16,7 @@ function Recommend({ show, user }) {
         <div>
           <div>
             <p>
-              in genre <b>{favoriteGenre}</b>
+              books in your favorite genre <b>{favoriteGenre}</b>
             </p>
           </div>
           <table>

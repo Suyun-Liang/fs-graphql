@@ -2,14 +2,15 @@ import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import { LOG_IN } from "../queries";
 
-function Login({ show, setToken }) {
+function Login({ show, setToken, onLoginSuccess }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [login] = useMutation(LOG_IN, {
+  const [login, { error }] = useMutation(LOG_IN, {
     onCompleted: (data) => {
       const token = data?.login.value;
       localStorage.setItem("library-user-token", token);
       setToken(token);
+      onLoginSuccess();
     },
   });
 
@@ -28,7 +29,7 @@ function Login({ show, setToken }) {
   return (
     <div>
       <h2>Login</h2>
-
+      {error && <p role="alert">Login failed</p>}
       <form onSubmit={submit}>
         <div>
           <label>

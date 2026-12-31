@@ -9,7 +9,10 @@ const NewBook = (props) => {
   const [genre, setGenre] = useState("");
   const [genres, setGenres] = useState([]);
   const [createBook] = useMutation(CREATE_BOOK, {
-    refetchQueries: [{ query: All_BOOKS }, { query: All_AUTHORS }],
+    update(cache) {
+      cache.evict({ id: "ROOT_QUERY", fieldName: "allBooks" });
+    },
+    refetchQueries: [{ query: All_AUTHORS }],
   });
 
   if (!props.show) {
@@ -49,8 +52,8 @@ const NewBook = (props) => {
           </label>
         </div>
         <div>
-          author
           <label>
+            author
             <input
               value={author}
               onChange={({ target }) => setAuthor(target.value)}
@@ -58,8 +61,8 @@ const NewBook = (props) => {
           </label>
         </div>
         <div>
-          published
           <label>
+            published
             <input
               type="number"
               value={published}
@@ -69,6 +72,7 @@ const NewBook = (props) => {
         </div>
         <div>
           <label>
+            genre
             <input
               value={genre}
               onChange={({ target }) => setGenre(target.value)}

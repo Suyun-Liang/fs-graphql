@@ -59,7 +59,11 @@ const App = () => {
       <Books show={page === "books"} />
       <NewBook show={page === "add"} />
       <Recommend show={page === "recommend"} user={userData?.me} />
-      <Login show={page === "login"} setToken={setToken} />
+      <Login
+        show={page === "login"}
+        setToken={setToken}
+        onLoginSuccess={() => setPage("authors")}
+      />
     </div>
   );
 };

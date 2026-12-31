@@ -45,7 +45,11 @@ const Authors = ({ show, token }) => {
             <div>
               <label>
                 name
-                <select value={name} onChange={(e) => setName(e.target.value)}>
+                <select
+                  name="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                >
                   <option value="" disabled>
                     Select an author
                   </option>
