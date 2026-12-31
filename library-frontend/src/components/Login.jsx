@@ -8,8 +8,8 @@ function Login({ show, setToken }) {
   const [login] = useMutation(LOG_IN, {
     onCompleted: (data) => {
       const token = data?.login.value;
-      setToken(token);
       localStorage.setItem("library-user-token", token);
+      setToken(token);
     },
   });
 

@@ -1,14 +1,13 @@
 import { useQuery } from "@apollo/client/react";
-import { All_BOOKS, GET_CURRENT_USER } from "../queries";
+import { All_BOOKS } from "../queries";
 
-function Recommend({ show }) {
-  const { data: booksData, loading: booksLoading } = useQuery(All_BOOKS);
-  const { data: userData, loading: userLoading } = useQuery(GET_CURRENT_USER);
-  const favoriteGenre = userData?.me?.favoriteGenre;
-  const filteredBooks = booksData?.allBooks.filter((book) =>
-    book.genres.includes(favoriteGenre),
-  );
+function Recommend({ show, user }) {
+  const favoriteGenre = user?.favoriteGenre;
+  const { data: booksData, loading: booksLoading } = useQuery(All_BOOKS, {
+    variables: { genre: favoriteGenre },
+  });
 
+  const filteredBooks = booksData?.allBooks;
   if (!show) return null;
   return (
     <div>

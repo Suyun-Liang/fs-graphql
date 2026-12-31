@@ -1,8 +1,8 @@
 import { gql } from "@apollo/client";
 
 export const All_BOOKS = gql`
-  query {
-    allBooks {
+  query AllBooks($genre: String) {
+    allBooks(genre: $genre) {
       title
       author {
         name
@@ -15,7 +15,7 @@ export const All_BOOKS = gql`
 `;
 
 export const All_AUTHORS = gql`
-  query {
+  query AllAuthors {
     allAuthors {
       id
       name
@@ -70,7 +70,7 @@ export const LOG_IN = gql`
 `;
 
 export const GET_CURRENT_USER = gql`
-  query {
+  query Me {
     me {
       id
       username

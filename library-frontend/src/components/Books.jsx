@@ -3,14 +3,14 @@ import { All_BOOKS } from "../queries";
 import { useState } from "react";
 
 const Books = (props) => {
-  const { data, loading } = useQuery(All_BOOKS);
+  const { data: allBooksData, loading: allBooksLoading } = useQuery(All_BOOKS);
   const [selectedGenre, setSelectedGenre] = useState(null);
-  const allGenres = data?.allBooks.flatMap((book) => book.genres);
+  const allGenres = allBooksData?.allBooks.flatMap((book) => book.genres);
   const genres = [...new Set(allGenres)];
-  const filteredBooks =
-    selectedGenre === null
-      ? data?.allBooks
-      : data?.allBooks.filter((book) => book.genres.includes(selectedGenre));
+  const { data: filteredData, loading: filteredLoading } = useQuery(All_BOOKS, {
+    variables: { genre: selectedGenre },
+  });
+  const filteredBooks = filteredData?.allBooks;
 
   function handleClickGenre(genre) {
     setSelectedGenre(genre);
@@ -19,7 +19,7 @@ const Books = (props) => {
   if (!props.show) {
     return null;
   }
-  if (loading) return <p>Loading...</p>;
+  if (allBooksLoading) return <p>Loading...</p>;
   return (
     <div>
       <h2>books</h2>
@@ -30,22 +30,26 @@ const Books = (props) => {
           </p>
         )}
       </div>
-      <table>
-        <tbody>
-          <tr>
-            <th></th>
-            <th>author</th>
-            <th>published</th>
-          </tr>
-          {filteredBooks.map((book) => (
-            <tr key={book.id}>
-              <td>{book.title}</td>
-              <td>{book.author.name}</td>
-              <td>{book.published}</td>
+      {filteredLoading ? (
+        <p>Loading...</p>
+      ) : (
+        <table>
+          <tbody>
+            <tr>
+              <th></th>
+              <th>author</th>
+              <th>published</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+            {filteredBooks?.map((book) => (
+              <tr key={book.id}>
+                <td>{book.title}</td>
+                <td>{book.author.name}</td>
+                <td>{book.published}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <div>
         {genres.map((genre) => (
           <button key={genre} onClick={() => handleClickGenre(genre)}>

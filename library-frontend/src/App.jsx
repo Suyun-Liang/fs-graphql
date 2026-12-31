@@ -1,22 +1,45 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Authors from "./components/Authors";
 import Books from "./components/Books";
 import NewBook from "./components/NewBook";
 import Login from "./components/Login";
-import { useApolloClient } from "@apollo/client/react";
+import { useApolloClient, useQuery } from "@apollo/client/react";
 import Recommend from "./components/Recommend";
+import { GET_CURRENT_USER } from "./queries";
 
 const App = () => {
   const [page, setPage] = useState("authors");
   const [token, setToken] = useState(
     localStorage.getItem("library-user-token"),
   );
+  const {
+    data: userData,
+    loading: userLoading,
+    error: userError,
+  } = useQuery(GET_CURRENT_USER, { skip: !token, fetchPolicy: "network-only" });
   const client = useApolloClient();
-  function onLogout() {
+
+  const onLogout = useCallback(() => {
     setToken(null);
-    localStorage.clear();
+    localStorage.removeItem("library-user-token");
     client.resetStore();
-  }
+    setPage("login");
+  }, [client]);
+
+  useEffect(() => {
+    console.log({
+      hasToken: Boolean(token),
+      userLoading,
+      userError,
+      userData,
+    });
+
+    if (token && !userLoading && !userError && userData?.me === null) {
+      onLogout();
+      window.alert("please log in again");
+    }
+  }, [token, userLoading, userError, userData?.me, onLogout]);
+
   return (
     <div>
       <div>
@@ -35,7 +58,7 @@ const App = () => {
       <Authors show={page === "authors"} token={token} />
       <Books show={page === "books"} />
       <NewBook show={page === "add"} />
-      <Recommend show={page === "recommend"} />
+      <Recommend show={page === "recommend"} user={userData?.me} />
       <Login show={page === "login"} setToken={setToken} />
     </div>
   );
