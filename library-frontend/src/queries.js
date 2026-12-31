@@ -9,6 +9,7 @@ export const All_BOOKS = gql`
       }
       published
       id
+      genres
     }
   }
 `;
