@@ -3,9 +3,13 @@ import Authors from "./components/Authors";
 import Books from "./components/Books";
 import NewBook from "./components/NewBook";
 import Login from "./components/Login";
-import { useApolloClient, useQuery } from "@apollo/client/react";
+import {
+  useApolloClient,
+  useQuery,
+  useSubscription,
+} from "@apollo/client/react";
 import Recommend from "./components/Recommend";
-import { GET_CURRENT_USER } from "./queries";
+import { BOOK_ADDED, GET_CURRENT_USER } from "./queries";
 
 const App = () => {
   const [page, setPage] = useState("authors");
@@ -35,10 +39,18 @@ const App = () => {
     });
 
     if (token && !userLoading && !userError && userData?.me === null) {
+      console.log("log out trigged...");
       onLogout();
       window.alert("please log in again");
     }
   }, [token, userLoading, userError, userData?.me, onLogout]);
+
+  useSubscription(BOOK_ADDED, {
+    onData: ({ client, data }) => {
+      console.log({ "Book Added": data?.data?.bookAdded });
+      client.cache.evict({ id: "ROOT_QUERY", fieldName: "allBooks" });
+    },
+  });
 
   return (
     <div>

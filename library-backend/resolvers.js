@@ -1,9 +1,12 @@
 const { v1: uuid } = require("uuid");
+const User = require("./models/user");
+const { GraphQLError, subscribe } = require("graphql");
+const jwt = require("jsonwebtoken");
+const { PubSub } = require("graphql-subscriptions");
 const Book = require("./models/book");
 const Author = require("./models/author");
-const User = require("./models/user");
-const { GraphQLError } = require("graphql");
-const jwt = require("jsonwebtoken");
+const pubsub = new PubSub();
+
 // let authors = [
 //   {
 //     name: "Robert Martin",
@@ -111,13 +114,38 @@ const resolvers = {
       if (genre != null) filter.genres = genre;
       return Book.find(filter);
     },
-    allAuthors: async () => Author.find({}),
+    allAuthors: async () => {
+      const authors = await Author.find({});
+      const bookCounts = await Book.aggregate([
+        {
+          $group: {
+            _id: "$author",
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+      const countMap = new Map(
+        bookCounts.map(({ _id, count }) => [_id.toString(), count]),
+      );
+      return authors.map((author) => ({
+        ...author.toObject(),
+        id: author.id,
+        bookCount: countMap.get(author.id) ?? 0,
+      }));
+    },
     me: (root, args, context) => {
       return context.currentUser;
     },
   },
   Author: {
-    bookCount: async (root) => Book.countDocuments({ author: root._id }),
+    bookCount: async (root) => {
+      if (root.bookCount != null) {
+        return root.bookCount;
+      }
+      return Book.countDocuments({
+        author: root._id,
+      });
+    },
   },
   Book: {
     author: async (root) => {
@@ -148,6 +176,8 @@ const resolvers = {
           author: author._id,
         });
         await book.save();
+
+        pubsub.publish("BOOK_ADDED", { bookAdded: book });
 
         return book;
       } catch (error) {
@@ -241,6 +271,11 @@ const resolvers = {
       await Book.deleteMany({});
       await User.deleteMany({});
       return true;
+    },
+  },
+  Subscription: {
+    bookAdded: {
+      subscribe: () => pubsub.asyncIterableIterator("BOOK_ADDED"),
     },
   },
 };
